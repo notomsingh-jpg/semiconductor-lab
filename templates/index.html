@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Semiconductor Physics Lab — SRM IST</title>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
+
+  <!-- Plotly charting library (CDN) -->
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+  <!-- Our stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+  <!-- ================================================================
+     HEADER BAR
+================================================================ -->
+  <header>
+
+    <div class="logo">
+      <h1>⚛ VIRTUAL SEMICONDUCTOR PHYSICS LAB</h1>
+      <p>TechKnow 2025–2026 &nbsp;·&nbsp; Dept. of Physics &amp; Nanotechnology &nbsp;·&nbsp; SRM IST, Kattankulathur
+      </p>
+    </div>
+
+    <div class="temp-section">
+      <div class="temp-readout">
+        <span class="label">TEMPERATURE</span>
+        <span class="value" id="temp-val">300 K</span>
+      </div>
+      <input type="range" id="temp-slider" min="10" max="600" value="300" step="5">
+      <div class="temp-badge" id="temp-badge">✅ ROOM TEMP</div>
+    </div>
+
+    <!-- View Toggle for Experiments vs Calculators -->
+    <div class="view-toggle">
+      <button class="view-btn active" data-view="experiments">Visual Experiments</button>
+      <button class="view-btn" data-view="calculators">Quick Calculators</button>
+    </div>
+
+  </header>
+
+
+  <!-- ================================================================
+     MAIN BODY — sidebar + chart area
+================================================================ -->
+  <div class="app-body">
+
+    <!-- ============================================================
+       LEFT SIDEBAR
+  ============================================================ -->
+    <aside>
+
+      <!-- Material selector -->
+      <div class="s-section">
+        <div class="s-label">Semiconductor Material</div>
+
+        <select id="mat-select">
+          <option value="Si">Silicon (Si)</option>
+          <option value="Ge">Germanium (Ge)</option>
+          <option value="GaAs">Gallium Arsenide (GaAs)</option>
+          <option value="SiC">Silicon Carbide (SiC)</option>
+          <option value="GaN">Gallium Nitride (GaN)</option>
+        </select>
+
+        <!-- Live material properties (populated by JS) -->
+        <div class="mat-grid" id="mat-info"></div>
+      </div>
+
+      <!-- Experiment selector tabs -->
+      <div class="s-section">
+        <div class="s-label">Experiments</div>
+
+        <button class="exp-btn active" data-exp="pn">
+          <span class="icon">⚡</span>PN Junction I-V
+        </button>
+        <button class="exp-btn" data-exp="hall">
+          <span class="icon">🧲</span>Hall Effect
+        </button>
+        <button class="exp-btn" data-exp="kp">
+          <span class="icon">〰</span>Kronig-Penney Model
+        </button>
+        <button class="exp-btn" data-exp="band">
+          <span class="icon">📊</span>Energy Band Diagram
+        </button>
+      </div>
+
+      <!-- PN JUNCTION CONTROLS -->
+      <div class="s-section" id="ctrl-pn">
+        <div class="s-label">Junction Parameters</div>
+
+        <div class="p-group">
+          <div class="p-label">
+            Acceptor doping N<sub>A</sub>
+            <span class="v" id="na-v">10¹⁶ cm⁻³</span>
+          </div>
+          <input type="range" class="p-slider" id="na-sl" min="13" max="19" value="16" step="0.25">
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            Donor doping N<sub>D</sub>
+            <span class="v" id="nd-v">10¹⁶ cm⁻³</span>
+          </div>
+          <input type="range" class="p-slider" id="nd-sl" min="13" max="19" value="16" step="0.25">
+        </div>
+      </div>
+
+      <!-- HALL EFFECT CONTROLS -->
+      <div class="s-section hidden" id="ctrl-hall">
+        <div class="s-label">Hall Parameters</div>
+
+        <div class="p-group">
+          <div class="p-label">
+            Carrier concentration
+            <span class="v" id="hn-v">10¹⁶ cm⁻³</span>
+          </div>
+          <input type="range" class="p-slider" id="hn-sl" min="13" max="19" value="16" step="0.25">
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            Magnetic field B
+            <span class="v" id="hb-v">1.0 T</span>
+          </div>
+          <input type="range" class="p-slider" id="hb-sl" min="0.1" max="5" value="1" step="0.1">
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            Current
+            <span class="v" id="hi-v">10 mA</span>
+          </div>
+          <input type="range" class="p-slider" id="hi-sl" min="1" max="100" value="10" step="1">
+        </div>
+
+        <div class="radio-row">
+          <label><input type="radio" name="htype" value="n" checked> n-type</label>
+          <label><input type="radio" name="htype" value="p"> p-type</label>
+        </div>
+      </div>
+
+      <!-- KRONIG-PENNEY CONTROLS -->
+      <div class="s-section hidden" id="ctrl-kp">
+        <div class="s-label">Model Parameters</div>
+
+        <div class="p-group">
+          <div class="p-label">
+            Barrier strength P
+            <span class="v" id="kp-v">3.0</span>
+          </div>
+          <input type="range" class="p-slider" id="kp-sl" min="0.5" max="15" value="3" step="0.5">
+        </div>
+
+        <p class="hint-text">
+          P is the dimensionless barrier strength parameter.
+          Higher P → stronger periodic potential → wider forbidden band gaps.
+        </p>
+      </div>
+
+      <!-- BAND DIAGRAM CONTROLS -->
+      <div class="s-section hidden" id="ctrl-band">
+        <div class="s-label">Doping Parameters</div>
+
+        <div class="p-group">
+          <div class="p-label">
+            Doping concentration
+            <span class="v" id="bn-v">10¹⁶ cm⁻³</span>
+          </div>
+          <input type="range" class="p-slider" id="bn-sl" min="13" max="19" value="16" step="0.25">
+        </div>
+
+        <div class="radio-row" style="margin-top:8px">
+          <label><input type="radio" name="btype" value="n" checked> n-type</label>
+          <label><input type="radio" name="btype" value="p"> p-type</label>
+        </div>
+      </div>
+
+    </aside><!-- /aside -->
+
+
+    <!-- ============================================================
+       MAIN CONTENT — experiments view
+  ============================================================ -->
+    <main id="view-experiments">
+
+      <!-- Chart -->
+      <div id="chart-box">
+        <div id="plot"></div>
+      </div>
+
+      <!-- AI Explanation Panel -->
+      <div class="explain-panel">
+        <div class="explain-hdr">
+          <span class="eng-badge">⚡ AI PHYSICS ENGINE</span>
+          <h3 id="explain-title">What's Happening Here?</h3>
+          <div class="ai-status" id="ai-status"></div>
+        </div>
+        <div id="explain-body">Initializing simulation...</div>
+        <div class="kv-row" id="kv-row"></div>
+      </div>
+
+    </main>
+
+    <!-- ============================================================
+       MAIN CONTENT — calculators view
+  ============================================================ -->
+    <main id="view-calculators" class="hidden">
+
+      <div class="calc-container">
+        <div class="calc-tabs">
+          <button class="calc-tab-btn active" data-calc="params">Semiconductor Parameters</button>
+          <button class="calc-tab-btn" data-calc="pn">PN Junction</button>
+          <button class="calc-tab-btn" data-calc="hall">Hall Effect</button>
+        </div>
+
+        <div class="calc-content">
+
+          <!-- Calculator 1: Parameters -->
+          <div class="calc-panel" id="cp-params">
+            <h2>Semiconductor Parameters Calculator</h2>
+            <p class="calc-desc">Calculate exact energy band gap, intrinsic carrier concentration, and density of
+              states.</p>
+
+            <form id="form-params" class="calc-form">
+              <div class="form-group">
+                <label>Material</label>
+                <select id="cp-mat-params">
+                  <option value="Si">Silicon (Si)</option>
+                  <option value="Ge">Germanium (Ge)</option>
+                  <option value="GaAs">Gallium Arsenide (GaAs)</option>
+                  <option value="SiC">Silicon Carbide (SiC)</option>
+                  <option value="GaN">Gallium Nitride (GaN)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Temperature (K)</label>
+                <input type="number" id="cp-t-params" value="300" min="10" max="600" step="1">
+              </div>
+              <button type="submit" class="calc-submit">Calculate</button>
+            </form>
+
+            <div class="calc-results hidden" id="res-params">
+              <div class="res-grid">
+                <div class="res-item">
+                  <span class="res-label">Band Gap (E_g)</span>
+                  <span class="res-val" id="res-params-eg">-</span>
+                </div>
+                <div class="res-item">
+                  <span class="res-label">Intrinsic Carrier Conc. (n_i)</span>
+                  <span class="res-val" id="res-params-ni">-</span>
+                </div>
+                <div class="res-item">
+                  <span class="res-label">Effective DOS Conduction Band (N_c)</span>
+                  <span class="res-val" id="res-params-nc">-</span>
+                </div>
+                <div class="res-item">
+                  <span class="res-label">Effective DOS Valence Band (N_v)</span>
+                  <span class="res-val" id="res-params-nv">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calculator 2: PN Junction -->
+          <div class="calc-panel hidden" id="cp-pn">
+            <h2>PN Junction Calculator</h2>
+            <p class="calc-desc">Calculate built-in potential, depletion width, and saturation current.</p>
+
+            <form id="form-pn" class="calc-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Material</label>
+                  <select id="cp-mat-pn">
+                    <option value="Si">Silicon (Si)</option>
+                    <option value="Ge">Germanium (Ge)</option>
+                    <option value="GaAs">Gallium Arsenide (GaAs)</option>
+                    <option value="SiC">Silicon Carbide (SiC)</option>
+                    <option value="GaN">Gallium Nitride (GaN)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Temperature (K)</label>
+                  <input type="number" id="cp-t-pn" value="300" min="10" max="600" step="1">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Acceptor Doping N_A (cm⁻³)</label>
+                  <input type="number" id="cp-na" value="1e16" step="any">
+                </div>
+                <div class="form-group">
+                  <label>Donor Doping N_D (cm⁻³)</label>
+                  <input type="number" id="cp-nd" value="1e16" step="any">
+                </div>
+              </div>
+              <button type="submit" class="calc-submit">Calculate</button>
+            </form>
+
+            <div class="calc-results hidden" id="res-pn">
+              <div class="res-grid">
+                <div class="res-item">
+                  <span class="res-label">Built-in Voltage (V_bi)</span>
+                  <span class="res-val" id="res-pn-vbi">-</span>
+                </div>
+                <div class="res-item">
+                  <span class="res-label">Depletion Width (W)</span>
+                  <span class="res-val" id="res-pn-w">-</span>
+                </div>
+                <div class="res-item">
+                  <span class="res-label">Saturation Current (I_0)</span>
+                  <span class="res-val" id="res-pn-i0">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calculator 3: Hall Effect -->
+          <div class="calc-panel hidden" id="cp-hall">
+            <h2>Hall Effect Calculator</h2>
+            <p class="calc-desc">Calculate Hall voltage, Hall coefficient, and mobility.</p>
+
+            <form id="form-hall" class="calc-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Material</label>
+                  <select id="cp-mat-hall">
+                    <option value="Si">Silicon (Si)</option>
+                    <option value="Ge">Germanium (Ge)</option>
+                    <option value="GaAs">Gallium Arsenide (GaAs)</option>
+                    <option value="SiC">Silicon Carbide (SiC)</option>
+                    <option value="GaN">Gallium Nitride (GaN)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="flex:0.5;">
+                  <label>Carrier Type</label>
+                  <div class="radio-row" style="margin-top:10px;">
+                    <label><input type="radio" name="cp-htype" value="n" checked> n-type</label>
+                    <label><input type="radio" name="cp-htype" value="p"> p-type</label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Carrier Concentration (cm⁻³)</label>
+                  <input type="number" id="cp-n" value="1e16" step="any">
+                </div>
+                <div class="form-group">
+                  <label>Magnetic Field (T)</label>
+                  <input type="number" id="cp-b" value="1.0" step="any">
+                </div>
+                <div class="form-group">
+                  <label>Current (mA)</label>
+                  <input type="number" id="cp-i" value="10" step="any">
+                </div>
+              </div>
+              <button type="submit" class="calc-submit">Calculate</button>
+            </form>
+
+            <div class="calc-results hidden" id="res-hall">
+              <div class="res-grid">
+                <div class="res-item">
+                  <span class="res-label">Hall Voltage (V_H)</span>
+                  <span class="res-val" id="res-hall-vh">-</span>
+                </div>
+                <div class="res-item">
+                  <span class="res-label">Hall Coefficient (R_H)</span>
+                  <span class="res-val" id="res-hall-rh">-</span>
+                </div>
+                <div class="res-item">
+                  <span class="res-label">Mobility (μ)</span>
+                  <span class="res-val" id="res-hall-mu">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+  </div><!-- /.app-body -->
+
+
+  <!-- Our JavaScript (loaded last so DOM is ready) -->
+  <script src="/static/js/main.js"></script>
+</body>
+
+</html>

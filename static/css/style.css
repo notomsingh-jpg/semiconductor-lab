@@ -1,0 +1,727 @@
+/* =============================================================================
+   style.css  —  Virtual Semiconductor Physics Lab
+   Design: dark scientific interface, Space Mono for data, DM Sans for UI
+============================================================================= */
+
+/* -----------------------------------------------------------------------
+   DESIGN TOKENS (CSS Variables)
+----------------------------------------------------------------------- */
+:root {
+  --bg0:       #050a14;      /* deepest background            */
+  --bg1:       #0a1020;      /* panel background              */
+  --bg2:       #0f1a2e;      /* input/card background         */
+  --bg3:       #16243d;      /* hover state                   */
+  --border:    #1e3050;      /* default border                */
+  --border2:   #243858;      /* slightly lighter border       */
+
+  --cyan:      #00d4ff;      /* primary accent                */
+  --blue:      #3b82f6;      /* secondary accent              */
+  --green:     #00e5a0;      /* success / valence band        */
+  --orange:    #ffb700;      /* temperature / Fermi level     */
+  --red:       #ff4757;      /* warning / high temp           */
+  --purple:    #b388ff;      /* SiC highlight                 */
+
+  --text:      #dde6f5;      /* primary text                  */
+  --muted:     #5a7a9f;      /* secondary text                */
+
+  --mono:      'Space Mono', monospace;
+  --sans:      'DM Sans', system-ui, sans-serif;
+}
+
+/* -----------------------------------------------------------------------
+   RESET & BASE
+----------------------------------------------------------------------- */
+*, *::before, *::after {
+  margin:     0;
+  padding:    0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--sans);
+  font-size:   14px;
+  color:       var(--text);
+  background:  var(--bg0);
+  display:     flex;
+  flex-direction: column;
+
+  /* Subtle ambient glow */
+  background-image:
+    radial-gradient(ellipse 60% 40% at 20% 0%,   rgba(0,212,255,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 100%, rgba(59,130,246,0.04) 0%, transparent 60%);
+}
+
+/* -----------------------------------------------------------------------
+   HEADER
+----------------------------------------------------------------------- */
+header {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             20px;
+  padding:         0 20px;
+  height:          60px;
+  background:      var(--bg1);
+  border-bottom:   1px solid var(--border);
+  flex-shrink:     0;
+  position:        relative;
+  z-index:         10;
+}
+
+/* Animated gradient underline */
+header::after {
+  content:    '';
+  position:   absolute;
+  bottom:     0; left: 0; right: 0;
+  height:     1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--blue), transparent);
+  opacity:    0.45;
+}
+
+.logo h1 {
+  font-family: var(--mono);
+  font-size:   0.92rem;
+  font-weight: 700;
+  background:  linear-gradient(90deg, var(--cyan), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip:         text;
+  letter-spacing:          0.02em;
+  white-space:             nowrap;
+}
+
+.logo p {
+  font-size:  0.6rem;
+  color:      var(--muted);
+  margin-top: 2px;
+  font-family: var(--mono);
+}
+
+/* Temperature section in header */
+.temp-section {
+  display:     flex;
+  align-items: center;
+  gap:         12px;
+  flex:        1;
+  max-width:   520px;
+}
+
+.temp-readout {
+  font-family: var(--mono);
+  min-width:   128px;
+  text-align:  right;
+}
+
+.temp-readout .label {
+  font-size:   0.6rem;
+  color:       var(--muted);
+  display:     block;
+  letter-spacing: 0.1em;
+}
+
+.temp-readout .value {
+  font-size:   1.1rem;
+  font-weight: 700;
+  color:       var(--orange);
+  display:     block;
+  line-height: 1.1;
+}
+
+/* Temperature range slider */
+#temp-slider {
+  flex:              1;
+  -webkit-appearance: none;
+  appearance:        none;
+  height:            5px;
+  border-radius:     3px;
+  outline:           none;
+  cursor:            pointer;
+  background: linear-gradient(
+    to right,
+    #1e3a8a 0%,
+    var(--cyan)   50%,
+    var(--orange) 80%,
+    var(--red)   100%
+  );
+}
+
+#temp-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width:        18px;
+  height:       18px;
+  border-radius: 50%;
+  background:   var(--orange);
+  border:       2px solid rgba(255,255,255,0.15);
+  cursor:       pointer;
+  box-shadow:   0 0 12px var(--orange), 0 0 4px rgba(255,183,0,0.5);
+  transition:   box-shadow 0.2s;
+}
+
+#temp-slider:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 22px var(--orange), 0 0 8px rgba(255,183,0,0.7);
+}
+
+/* Temperature regime badge */
+.temp-badge {
+  font-family:    var(--mono);
+  font-size:      0.6rem;
+  font-weight:    700;
+  padding:        4px 10px;
+  border-radius:  4px;
+  white-space:    nowrap;
+  min-width:      120px;
+  text-align:     center;
+  letter-spacing: 0.08em;
+  transition:     all 0.4s ease;
+  border:         1px solid;
+}
+
+/* View Toggle (Experiments vs Calculators) */
+.view-toggle {
+  display: flex;
+  background: var(--bg0);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  margin-left: 10px;
+}
+
+.view-btn {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-family: var(--sans);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.view-btn:hover {
+  color: var(--text);
+}
+
+.view-btn.active {
+  background: var(--bg2);
+  color: var(--cyan);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* -----------------------------------------------------------------------
+   LAYOUT
+----------------------------------------------------------------------- */
+.app-body {
+  display:    flex;
+  flex:       1;
+  overflow:   hidden;
+  height:     calc(100vh - 60px);
+}
+
+/* -----------------------------------------------------------------------
+   SIDEBAR
+----------------------------------------------------------------------- */
+aside {
+  width:       250px;
+  flex-shrink: 0;
+  background:  var(--bg1);
+  border-right: 1px solid var(--border);
+  display:     flex;
+  flex-direction: column;
+  overflow-y:  auto;
+  overflow-x:  hidden;
+}
+
+aside::-webkit-scrollbar       { width: 4px; }
+aside::-webkit-scrollbar-track { background: transparent; }
+aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Sidebar sections */
+.s-section {
+  padding:       13px 13px 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.s-label {
+  font-family:    var(--mono);
+  font-size:      0.57rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color:          var(--muted);
+  margin-bottom:  9px;
+  font-weight:    700;
+}
+
+/* Material dropdown */
+#mat-select {
+  width:          100%;
+  background:     var(--bg2);
+  border:         1px solid var(--border2);
+  color:          var(--text);
+  padding:        8px 28px 8px 10px;
+  border-radius:  6px;
+  font-size:      0.82rem;
+  font-family:    var(--sans);
+  cursor:         pointer;
+  outline:        none;
+  transition:     border-color 0.2s;
+  appearance:     none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath stroke='%235a7a9f' stroke-width='1.5' fill='none' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat:   no-repeat;
+  background-position: right 10px center;
+}
+
+#mat-select:focus { border-color: var(--cyan); }
+
+/* Material info chips grid */
+.mat-grid {
+  display:               grid;
+  grid-template-columns: 1fr 1fr;
+  gap:                   5px;
+  margin-top:            8px;
+}
+
+.mat-chip {
+  background:    var(--bg2);
+  border:        1px solid var(--border);
+  border-radius: 6px;
+  padding:       5px 7px;
+  font-size:     0.67rem;
+  color:         var(--muted);
+  line-height:   1.35;
+}
+
+.mat-chip strong {
+  display:     block;
+  font-size:   0.78rem;
+  color:       var(--text);
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+/* Experiment buttons */
+.exp-btn {
+  display:       flex;
+  align-items:   center;
+  gap:           9px;
+  width:         100%;
+  padding:       9px 10px;
+  background:    transparent;
+  border:        1px solid transparent;
+  border-radius: 7px;
+  color:         var(--muted);
+  font-size:     0.8rem;
+  font-family:   var(--sans);
+  cursor:        pointer;
+  text-align:    left;
+  transition:    all 0.15s ease;
+  margin-bottom: 3px;
+}
+
+.exp-btn:hover {
+  background:    var(--bg2);
+  color:         var(--text);
+  border-color:  var(--border);
+}
+
+.exp-btn.active {
+  background:   linear-gradient(135deg, rgba(0,212,255,0.1), rgba(59,130,246,0.07));
+  border-color: var(--cyan);
+  color:        var(--cyan);
+  font-weight:  600;
+}
+
+.exp-btn .icon {
+  width:      20px;
+  text-align: center;
+  font-size:  0.9rem;
+}
+
+/* Parameter sliders */
+.p-group { margin-bottom: 13px; }
+
+.p-label {
+  display:         flex;
+  justify-content: space-between;
+  font-size:       0.72rem;
+  color:           var(--muted);
+  margin-bottom:   5px;
+  font-weight:     500;
+}
+
+.p-label .v {
+  font-family: var(--mono);
+  font-size:   0.67rem;
+  color:       var(--cyan);
+  font-weight: 700;
+}
+
+.p-slider {
+  width:              100%;
+  -webkit-appearance: none;
+  appearance:         none;
+  height:             4px;
+  border-radius:      2px;
+  background:         var(--bg0);
+  outline:            none;
+  cursor:             pointer;
+}
+
+.p-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width:         13px;
+  height:        13px;
+  border-radius: 50%;
+  background:    var(--cyan);
+  cursor:        pointer;
+  box-shadow:    0 0 7px rgba(0,212,255,0.55);
+  transition:    box-shadow 0.15s;
+}
+
+.p-slider:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 14px rgba(0,212,255,0.8);
+}
+
+/* Radio buttons */
+.radio-row {
+  display: flex;
+  gap:     14px;
+}
+
+.radio-row label {
+  display:     flex;
+  align-items: center;
+  gap:         5px;
+  font-size:   0.78rem;
+  cursor:      pointer;
+  color:       var(--text);
+}
+
+.radio-row input[type="radio"] { accent-color: var(--cyan); }
+
+.hint-text {
+  font-size:   0.68rem;
+  color:       var(--muted);
+  margin-top:  8px;
+  line-height: 1.6;
+}
+
+/* Utility */
+.hidden { display: none !important; }
+
+/* -----------------------------------------------------------------------
+   MAIN CONTENT AREA
+----------------------------------------------------------------------- */
+main {
+  flex:           1;
+  display:        flex;
+  flex-direction: column;
+  padding:        13px;
+  gap:            11px;
+  overflow:       hidden;
+  min-width:      0;
+}
+
+/* Chart container */
+#chart-box {
+  flex:        1;
+  min-height:  0;
+  background:  var(--bg1);
+  border-radius: 10px;
+  border:      1px solid var(--border);
+  overflow:    hidden;
+  background-image: radial-gradient(ellipse at 50% 50%, rgba(0,212,255,0.03), transparent 70%);
+  position:    relative;
+}
+
+#chart-box::before {
+  content:  '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height:   1px;
+  background: linear-gradient(90deg, transparent 0%, var(--cyan) 30%, var(--blue) 70%, transparent 100%);
+  opacity:  0.25;
+  z-index:  1;
+}
+
+#plot {
+  width:  100%;
+  height: 100%;
+}
+
+/* -----------------------------------------------------------------------
+   AI EXPLANATION PANEL
+----------------------------------------------------------------------- */
+.explain-panel {
+  flex-shrink:  0;
+  background:   var(--bg1);
+  border:       1px solid var(--border);
+  border-radius: 10px;
+  border-left:  3px solid var(--cyan);
+  padding:      12px 15px;
+  max-height:   190px;
+  overflow-y:   auto;
+  background-image: linear-gradient(to right, rgba(0,212,255,0.03), transparent 40%);
+}
+
+.explain-panel::-webkit-scrollbar       { width: 4px; }
+.explain-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.explain-hdr {
+  display:     flex;
+  align-items: center;
+  gap:         10px;
+  margin-bottom: 9px;
+  flex-wrap:   wrap;
+}
+
+.eng-badge {
+  font-family:    var(--mono);
+  font-size:      0.57rem;
+  font-weight:    700;
+  letter-spacing: 0.1em;
+  padding:        3px 9px;
+  border-radius:  3px;
+  background:     linear-gradient(135deg, var(--cyan), var(--blue));
+  color:          #000;
+  white-space:    nowrap;
+}
+
+.explain-hdr h3 {
+  font-size:   0.82rem;
+  font-weight: 600;
+  color:       var(--text);
+  font-family: var(--mono);
+  flex:        1;
+}
+
+/* AI status indicator */
+.ai-status {
+  font-family:    var(--mono);
+  font-size:      0.6rem;
+  color:          var(--muted);
+  white-space:    nowrap;
+}
+
+.ai-status.thinking { color: var(--orange); }
+.ai-status.done     { color: var(--green);  }
+.ai-status.error    { color: var(--red);    }
+
+/* Explanation text */
+#explain-body {
+  font-size:   0.77rem;
+  color:       #7d9bbf;
+  line-height: 1.8;
+  transition:  opacity 0.25s;
+}
+
+#explain-body.loading { opacity: 0.4; }
+
+#explain-body strong { color: var(--cyan);   font-weight: 600; }
+#explain-body em     { color: var(--orange); font-style: normal; font-weight: 500; }
+
+/* Key-value chips row */
+.kv-row {
+  display:    flex;
+  flex-wrap:  wrap;
+  gap:        5px;
+  margin-top: 9px;
+}
+
+.kv {
+  background:    rgba(0,212,255,0.06);
+  border:        1px solid rgba(0,212,255,0.18);
+  border-radius: 3px;
+  padding:       2px 9px;
+  font-family:   var(--mono);
+  font-size:     0.63rem;
+  color:         var(--cyan);
+  white-space:   nowrap;
+}
+
+/* -----------------------------------------------------------------------
+   QUICK CALCULATORS VIEW
+----------------------------------------------------------------------- */
+#view-calculators {
+  padding: 20px;
+  overflow-y: auto;
+  align-items: center;
+}
+
+.calc-container {
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Sub-tabs for Calculators */
+.calc-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.calc-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.calc-tab-btn:hover {
+  background: var(--bg2);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.calc-tab-btn.active {
+  background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(59,130,246,0.07));
+  color: var(--cyan);
+  border-color: var(--cyan);
+  font-weight: 600;
+}
+
+/* Calculator Panel Content */
+.calc-panel h2 {
+  font-size: 1.4rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.calc-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 25px;
+}
+
+.calc-form {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+}
+
+.form-row {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+
+.form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-size: 0.75rem;
+  font-family: var(--mono);
+  color: var(--muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.form-group input, 
+.form-group select {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: var(--mono);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--cyan);
+}
+
+.calc-submit {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #000;
+  background: linear-gradient(90deg, var(--cyan), var(--blue));
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0,212,255,0.3);
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+
+.calc-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0,212,255,0.4);
+}
+
+.calc-submit:active {
+  transform: translateY(1px);
+}
+
+/* Results Display */
+.calc-results {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  padding: 20px;
+  border-radius: 10px;
+  animation: slideFadeIn 0.3s ease;
+}
+
+@keyframes slideFadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.res-item {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+}
+
+.res-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  margin-bottom: 5px;
+}
+
+.res-val {
+  font-size: 1.1rem;
+  color: var(--green);
+  font-weight: 700;
+  font-family: var(--mono);
+}
