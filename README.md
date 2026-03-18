@@ -1,4 +1,4 @@
- # Virtual Semiconductor Physics Lab
+ # Virtual Semiconductor Physics Lab.
 ### TechKnow 2025–2026 | Dept. of Physics & Nanotechnology | SRM IST
 
 ---
