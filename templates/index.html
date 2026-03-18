@@ -44,6 +44,7 @@
     <div class="view-toggle">
       <button class="view-btn active" data-view="experiments">Visual Experiments</button>
       <button class="view-btn" data-view="calculators">Quick Calculators</button>
+      <button class="view-btn" data-view="devices">Device Mapper</button>
     </div>
 
   </header>
@@ -206,6 +207,17 @@
         </div>
         <div id="explain-body">Initializing simulation...</div>
         <div class="kv-row" id="kv-row"></div>
+      </div>
+
+      <!-- Real Device Info Overlay (Hidden by default) -->
+      <div id="device-overlay" class="explain-panel hidden">
+        <div class="explain-hdr">
+          <span class="eng-badge" style="background: linear-gradient(135deg, var(--orange), var(--red));">🏷️ REAL DEVICE MODE</span>
+          <h3 id="device-title">Device Name</h3>
+          <button id="close-device-overlay" class="close-overlay-btn">✕</button>
+        </div>
+        <p id="device-desc" style="font-size: 0.82rem; line-height: 1.6; color: var(--text); padding-top: 5px;"></p>
+        <p id="device-why" style="font-size: 0.77rem; color: #7d9bbf; margin-top: 8px; font-style: italic;"></p>
       </div>
 
     </main>
@@ -386,6 +398,63 @@
         </div>
       </div>
 
+    </main>
+
+    <!-- ============================================================
+       MAIN CONTENT — device mapper view
+  ============================================================ -->
+    <main id="view-devices" class="hidden">
+      <div class="devices-container">
+        <div class="device-header">
+          <h2>Real Device Physics Mapper</h2>
+          <p>Select a real-world device to instantly see the exact semiconductor material, operating conditions, and physics graphs behind how it works.</p>
+        </div>
+        
+        <div class="device-grid-layout">
+          <div class="d-card" data-dev="iphone">
+            <div class="d-icon">📱</div>
+            <div class="d-info">
+              <h3>iPhone Chip</h3>
+              <p>Silicon CPU / Logic</p>
+            </div>
+          </div>
+          <div class="d-card" data-dev="led">
+            <div class="d-icon">💡</div>
+            <div class="d-info">
+              <h3>LED Bulb</h3>
+              <p>Gallium Nitride</p>
+            </div>
+          </div>
+          <div class="d-card" data-dev="solar">
+            <div class="d-icon">☀️</div>
+            <div class="d-info">
+              <h3>Space Solar Cell</h3>
+              <p>Gallium Arsenide</p>
+            </div>
+          </div>
+          <div class="d-card" data-dev="laser">
+            <div class="d-icon">🔦</div>
+            <div class="d-info">
+              <h3>Laser Pointer</h3>
+              <p>Gallium Arsenide</p>
+            </div>
+          </div>
+          <div class="d-card" data-dev="ev">
+            <div class="d-icon">⚡</div>
+            <div class="d-info">
+              <h3>EV Charger</h3>
+              <p>Silicon Carbide</p>
+            </div>
+          </div>
+          <div class="d-card" data-dev="5g">
+            <div class="d-icon">📡</div>
+            <div class="d-info">
+              <h3>5G Antenna</h3>
+              <p>Gallium Nitride</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
 
   </div><!-- /.app-body -->

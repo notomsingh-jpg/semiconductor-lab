@@ -725,3 +725,130 @@ main {
   font-weight: 700;
   font-family: var(--mono);
 }
+
+/* -----------------------------------------------------------------------
+   DEVICE MAPPER VIEW
+----------------------------------------------------------------------- */
+#view-devices {
+  padding: 30px;
+  overflow-y: auto;
+  align-items: center;
+}
+
+.devices-container {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.device-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.device-header h2 {
+  font-family: var(--sans);
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--cyan), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+}
+
+.device-header p {
+  color: var(--muted);
+  font-size: 1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.device-grid-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.d-card {
+  background: rgba(15, 26, 46, 0.4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.d-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,212,255,0.05), transparent);
+  transition: left 0.5s ease;
+}
+
+.d-card:hover::before {
+  left: 150%;
+}
+
+.d-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(0,212,255,0.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0,212,255,0.15);
+  background: rgba(15, 26, 46, 0.8);
+}
+
+.d-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+}
+
+.d-info h3 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.d-info p {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.close-overlay-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 0 5px;
+}
+
+.close-overlay-btn:hover {
+  color: var(--red);
+}
+
+#device-overlay {
+  border-left: 3px solid var(--orange);
+  background-image: linear-gradient(to right, rgba(255,183,0,0.05), transparent 40%);
+  margin-top: 10px;
+}
+
+#device-overlay .explain-hdr h3 {
+  color: var(--orange);
+}
